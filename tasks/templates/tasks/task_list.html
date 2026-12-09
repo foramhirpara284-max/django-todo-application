@@ -1,0 +1,151 @@
+{% extends 'tasks/base.html' %}
+
+{% block content %}
+
+<h2 class="text-center">My To-Do List</h2>
+
+<a href="{% url 'add_task' %}"
+   class="btn btn-primary mb-3">
+   Add Task
+</a>
+
+<form method="GET" class="mb-3">
+
+    <input type="text"
+           name="search"
+           value="{{ query|default:'' }}"
+           placeholder="Search Task"
+           class="form-control">
+
+    <button type="submit"
+            class="btn btn-success mt-2">
+        Search
+    </button>
+
+</form>
+
+{% for task in page_obj %}
+
+<div class="card mb-3">
+
+    <div class="card-body">
+
+        <h5>{{ task.title }}</h5>
+
+        <p>{{ task.description }}</p>
+
+        {% if task.completed %}
+
+            <span class="badge bg-success">
+                Completed
+            </span>
+
+        {% else %}
+
+            <span class="badge bg-warning text-dark">
+                Pending
+            </span>
+
+        {% endif %}
+
+        <hr>
+
+        <a href="{% url 'edit_task' task.id %}"
+           class="btn btn-primary">
+            Edit
+        </a>
+
+        <a href="{% url 'delete_task' task.id %}"
+           class="btn btn-danger">
+            Delete
+        </a>
+
+        <form method="POST"
+              action="{% url 'complete_task' task.id %}"
+              class="d-inline">
+
+            {% csrf_token %}
+
+            <button type="submit" class="btn btn-success">
+                {% if task.completed %}
+                    Mark Pending
+                {% else %}
+                    Complete
+                {% endif %}
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% empty %}
+
+<p class="alert alert-info">No tasks available.</p>
+
+{% endfor %}
+
+<!-- Pagination -->
+
+<nav>
+
+<ul class="pagination">
+
+    {% if page_obj.has_previous %}
+
+        <li class="page-item">
+
+            <a class="page-link"
+               href="?page=1&search={{ query|default:'' }}">
+                First
+            </a>
+
+        </li>
+
+        <li class="page-item">
+
+            <a class="page-link"
+               href="?page={{ page_obj.previous_page_number }}&search={{ query|default:'' }}">
+                Previous
+            </a>
+
+        </li>
+
+    {% endif %}
+
+    <li class="page-item active">
+
+        <span class="page-link">
+            {{ page_obj.number }}
+        </span>
+
+    </li>
+
+    {% if page_obj.has_next %}
+
+        <li class="page-item">
+
+            <a class="page-link"
+               href="?page={{ page_obj.next_page_number }}&search={{ query|default:'' }}">
+                Next
+            </a>
+
+        </li>
+
+        <li class="page-item">
+
+            <a class="page-link"
+               href="?page={{ page_obj.paginator.num_pages }}&search={{ query|default:'' }}">
+                Last
+            </a>
+
+        </li>
+
+    {% endif %}
+
+</ul>
+
+</nav>
+
+{% endblock %}

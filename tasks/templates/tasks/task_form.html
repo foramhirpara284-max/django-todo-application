@@ -1,0 +1,24 @@
+{% extends 'tasks/base.html' %}
+
+{% block content %}
+
+<h2>Add / Edit Task</h2>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit" class="btn btn-success">
+        Save Task
+    </button>
+
+    <a href="{% url 'task_list' %}"
+       class="btn btn-secondary">
+        Back
+    </a>
+
+</form>
+
+{% endblock %}
