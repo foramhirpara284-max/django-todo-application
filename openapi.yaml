@@ -1,0 +1,165 @@
+openapi: "3.0.3"
+info:
+  title: Django Todo Application API
+  version: "1.0.0"
+  description: Task management API for the Django Todo Application
+
+paths:
+  /:
+    get:
+      summary: List all tasks
+      operationId: task_list
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Paginated list of tasks
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page_obj:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Task"
+                  query:
+                    type: string
+
+  /add/:
+    get:
+      summary: Show add task form
+      operationId: add_task_form
+      responses:
+        "200":
+          description: Empty task form
+    post:
+      summary: Create a new task
+      operationId: add_task
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/TaskInput"
+      responses:
+        "302":
+          description: Redirect to task list on success
+        "200":
+          description: Form with validation errors
+
+  /edit/{id}/:
+    get:
+      summary: Show edit form for a task
+      operationId: edit_task_form
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Pre-filled task form
+        "404":
+          description: Task not found
+    post:
+      summary: Update an existing task
+      operationId: edit_task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/TaskInput"
+      responses:
+        "302":
+          description: Redirect to task list on success
+        "404":
+          description: Task not found
+
+  /delete/{id}/:
+    get:
+      summary: Show delete confirmation page
+      operationId: delete_task_confirm
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Confirmation page
+        "404":
+          description: Task not found
+    post:
+      summary: Delete a task
+      operationId: delete_task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "302":
+          description: Redirect to task list on success
+        "404":
+          description: Task not found
+
+  /complete/{id}/:
+    post:
+      summary: Toggle task completion status
+      operationId: complete_task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "302":
+          description: Redirect to task list
+        "404":
+          description: Task not found
+
+components:
+  schemas:
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        completed:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+
+    TaskInput:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+        completed:
+          type: boolean
